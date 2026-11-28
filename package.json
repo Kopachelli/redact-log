@@ -1,6 +1,6 @@
 {
   "name": "redact-log",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Recursive secret redaction for logs, errors, and API payloads. Key-based and pattern-based scrubbing with depth/size guards. Zero dependencies — safe to wrap any logger or error reporter.",
   "keywords": [
     "redaction",
