@@ -1,5 +1,7 @@
 # redact-log
 
+[![npm](https://img.shields.io/npm/v/redact-log)](https://www.npmjs.com/package/redact-log) [![minzip](https://img.shields.io/bundlephobia/minzip/redact-log)](https://bundlephobia.com/package/redact-log) [![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://www.npmjs.com/package/redact-log?activeTab=dependencies)
+
 Recursive secret redaction for logs, errors, and API payloads. Zero dependencies.
 
 ```ts
@@ -55,3 +57,10 @@ Options: `extraKeys`, `extraKeyPatterns`, `allowlist`, `mask`, `maxDepth`, `maxN
 ```sh
 npm install redact-log
 ```
+
+## Related packages
+
+- [bounded-json](https://github.com/Kopachelli/bounded-json) — adversarial JSON parsing
+- [verifiable-log](https://github.com/Kopachelli/verifiable-log) — tamper-evident audit logs
+
+All by the same author; zero dependencies, MIT.
