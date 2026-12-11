@@ -89,3 +89,18 @@ test('input is not mutated', () => {
   assert.equal(input.password, 'x');
   assert.equal(input.nested.token, 'y');
 });
+
+test('circular references produce [CIRCULAR] instead of depth garbage', () => {
+  const o: Record<string, unknown> = { name: 'x', password: 'hunter2' };
+  o.self = o;
+  const out = redact(o) as Record<string, unknown>;
+  assert.equal(out.self, '[CIRCULAR]');
+  assert.equal(out.password, '[REDACTED]');
+});
+
+test('shared (non-cyclic) references are redacted twice, not marked circular', () => {
+  const inner = { token: 'abc' };
+  const out = redact({ a: inner, b: inner }) as Record<string, Record<string, unknown>>;
+  assert.equal(out.a.token, '[REDACTED]');
+  assert.equal(out.b.token, '[REDACTED]');
+});

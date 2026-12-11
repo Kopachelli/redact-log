@@ -29,6 +29,8 @@ interface Ctx {
   options: RedactOptions;
   nodes: number;
   maxNodes: number;
+  /** Objects on the current recursion path — cycle detection. */
+  path: WeakSet<object>;
 }
 
 function redactValue(value: unknown, key: string | null, depth: number, ctx: Ctx): unknown {
@@ -53,11 +55,25 @@ function redactValue(value: unknown, key: string | null, depth: number, ctx: Ctx
   if (typeof value === 'symbol') return value.toString();
 
   if (Array.isArray(value)) {
-    return value.map((v) => redactValue(v, null, depth + 1, ctx));
+    if (ctx.path.has(value)) return '[CIRCULAR]';
+    ctx.path.add(value);
+    const arr = value.map((v) => redactValue(v, null, depth + 1, ctx));
+    ctx.path.delete(value);
+    return arr;
   }
   if (typeof value === 'object') {
-    // Don't recurse into class instances with sensitive prototypes? Keep it
-    // simple: treat all plain-ish objects the same; Map/Set handled below.
+    if (ctx.path.has(value)) return '[CIRCULAR]';
+    ctx.path.add(value);
+    try {
+      return redactObject(value, key, depth, ctx);
+    } finally {
+      ctx.path.delete(value);
+    }
+  }
+  return String(value);
+}
+
+function redactObject(value: object, key: string | null, depth: number, ctx: Ctx): unknown {
     if (value instanceof Map) {
       const out = new Map();
       for (const [k, v] of value) out.set(redactValue(k, null, depth + 1, ctx), redactValue(v, String(k), depth + 1, ctx));
@@ -71,8 +87,6 @@ function redactValue(value: unknown, key: string | null, depth: number, ctx: Ctx
       out[k] = isSensitiveKey(k, ctx.options) ? maskFor(k, ctx.options) : redactValue(v, k, depth + 1, ctx);
     }
     return out;
-  }
-  return String(value);
 }
 
 /**
@@ -80,7 +94,7 @@ function redactValue(value: unknown, key: string | null, depth: number, ctx: Ctx
  * Returns a new value; the input is never mutated.
  */
 export function redact<T = unknown>(value: T, options: RedactOptions = {}): T {
-  const ctx: Ctx = { options, nodes: 0, maxNodes: options.maxNodes ?? 100_000 };
+  const ctx: Ctx = { options, nodes: 0, maxNodes: options.maxNodes ?? 100_000, path: new WeakSet() };
   return redactValue(value, null, 0, ctx) as T;
 }
 

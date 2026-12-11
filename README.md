@@ -30,7 +30,7 @@ Deliberately **not** redacted: bare 64-hex strings — those are usually tx hash
 
 ## Guards
 
-`maxDepth` (32) and `maxNodes` (100k) truncate pathological inputs instead of hanging or blowing the stack. Input is never mutated; class instances degrade to safe representations (`[BYTES n]`, `[FUNCTION name]`).
+`maxDepth` (32) and `maxNodes` (100k) truncate pathological inputs instead of hanging or blowing the stack. Circular references redact correctly as `[CIRCULAR]` instead of corrupting output or looping. Input is never mutated; class instances degrade to safe representations (`[BYTES n]`, `[FUNCTION name]`).
 
 ## API
 
